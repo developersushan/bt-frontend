@@ -14,38 +14,63 @@ import { useForm } from "@tanstack/react-form";
 import { FacebookIcon } from "@/icons/svg";
 import AppSubmitButton from "@/components/shared/form/AppSubmitButton";
 import { toast } from "sonner";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { profileUpdateAction } from "@/services/auth.service";
 import { updateProfile, UpdateProfilePayload } from "@/zod/auth.validation";
+import { getPersonalCenterProfileAction } from "@/services/my-account.service";
+import LoadingState from "@/components/shared/Loading";
 
-const initialize: UpdateProfilePayload = {
-  withdrawer_name: "",
-  nickname: "",
-  facebook_id: "",
-  google_id: "",
-  whatsapp: "",
-  email: "",
-  phone: "",
-};
 export function PersonalInfoForm() {
+  const queryClient = useQueryClient();
+  const { data: profileData, isLoading } = useQuery({
+    queryKey: ["get-personal-profile"],
+    queryFn: getPersonalCenterProfileAction,
+    staleTime: 0,
+  });
+
   const { isPending, mutateAsync } = useMutation({
     mutationKey: ["personal-info"],
     mutationFn: (payload: UpdateProfilePayload) => profileUpdateAction(payload),
   });
+
+  const initialValues: UpdateProfilePayload = {
+    withdrawer_name: profileData?.data?.withdrawer_name ?? "",
+    nickname: profileData?.data?.nickname ?? "",
+    facebook_id: profileData?.data?.facebook_id ?? "",
+    google_id: profileData?.data?.google_id ?? "",
+    whatsapp: profileData?.data?.whatsapp ?? "",
+    email: profileData?.data?.email ?? "",
+    phone: profileData?.data?.phone ?? "",
+  };
+
   const form = useForm({
-    defaultValues: initialize,
+    defaultValues: initialValues,
+
     validators: {
       onChange: updateProfile,
     },
+
     onSubmit: async ({ value }) => {
-      console.log(value);
+      const payload = Object.fromEntries(
+        Object.entries(value).filter(([key, val]) => {
+          const existingVal =
+            profileData?.data?.[key as keyof UpdateProfilePayload];
+
+          return (
+            val !== "" &&
+            val !== undefined &&
+            val !== null &&
+            val !== existingVal
+          );
+        }),
+      ) as UpdateProfilePayload;
+
       const toastId = toast.loading("Updating profile...");
 
       try {
-        const result = await mutateAsync(value);
-
+        const result = await mutateAsync(payload);
         if (result.status !== "success") {
-          toast.error(result.message || "Failed to update profile", {
+          toast.error(result.message || "Update failed", {
             id: toastId,
           });
           return;
@@ -54,17 +79,24 @@ export function PersonalInfoForm() {
         toast.success(result.message || "Profile updated successfully!", {
           id: toastId,
         });
-        form.reset();
+        await queryClient.invalidateQueries({
+          queryKey: ["get-personal-profile"],
+        });
       } catch (err: any) {
-        console.log(err);
-        const errorMessage =
+        toast.error(
           err?.response?.data?.body?.message ||
-          err?.message ||
-          "An error occurred while updating profile";
-        toast.error(errorMessage, { id: toastId });
+            err?.message ||
+            "An error occurred while updating profile",
+          { id: toastId },
+        );
       }
     },
   });
+
+  if (isLoading) {
+    return <LoadingState />;
+  }
+
   return (
     <div className="md:p-5">
       <div className="w-full max-w-xl mx-auto p-5 sm:p-7 md:h-auto h-screen bg-white md:rounded-2xl shadow-xl font-sans select-none text-slate-800 border border-slate-100">
@@ -214,23 +246,21 @@ export function PersonalInfoForm() {
           </form.Field>
 
           {/* Submit Button */}
-          <div className="pt-4 flex justify-end">
-            <form.Subscribe
-              selector={(s) => [s.canSubmit, s.isSubmitting] as const}
-            >
-              {([canSubmit, isSubmitting]) => (
-                <AppSubmitButton
-                  isPending={isSubmitting || isPending}
-                  pendingLabel="Updating..."
-                  disabled={!canSubmit}
-                  className="px-6 py-2.5 w-35 h-9  bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer active:scale-95"
-                >
-                  <Save size={15} />
-                  Save Changes
-                </AppSubmitButton>
-              )}
-            </form.Subscribe>
-          </div>
+          <form.Subscribe
+            selector={(s) => [s.canSubmit, s.isSubmitting] as const}
+          >
+            {([canSubmit, isSubmitting]) => (
+              <AppSubmitButton
+                isPending={isSubmitting || isPending}
+                pendingLabel="Updating..."
+                disabled={!canSubmit}
+                className="px-6 py-2.5 w-35 h-9 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <Save size={15} />
+                Save Changes
+              </AppSubmitButton>
+            )}
+          </form.Subscribe>
         </form>
       </div>
     </div>

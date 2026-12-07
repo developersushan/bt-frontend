@@ -13,6 +13,14 @@ export const getPersonalCenterDashboardAction = async () => {
   return await fetcher<any>("/user/personal-center/dashboard");
 };
 
+export const getPersonalCenterEwalletAction = async () => {
+  return await fetcher<any>("/user/personal-center/ewallet");
+};
+
+
+export const getPersonalCenterProfileAction = async () => {
+  return await fetcher<any>("/user/personal-center/get-profile");
+};
 
 export const eWalletAction = async (payload: EwalletPayload) => {
   const parsedPayload = ewalletSchema.safeParse(payload);
