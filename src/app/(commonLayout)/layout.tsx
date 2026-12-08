@@ -6,6 +6,7 @@ import Navbar from "@/components/shared/navbar/Navbar";
 import { getUserInfo } from "@/services/auth.service";
 import { UserProvider } from "@/providers/UserProvider";
 import { FeaturedGamesModalTrigger } from "./_home/FeaturedGamesModalTrigger";
+import TopBannerHeader from "./_home/TopBannerHeader";
 
 const CommonLayout = async ({ children }: { children: React.ReactNode }) => {
   const userData: any = await getUserInfo();
@@ -13,6 +14,9 @@ const CommonLayout = async ({ children }: { children: React.ReactNode }) => {
     <div>
       <div className="h-16">
         <Navbar userData={userData} />
+      </div>
+      <div className="container mt-8">
+        <TopBannerHeader />
       </div>
       <UserProvider userInfo={userData?.user}>{children}</UserProvider>
       <FloatingSupport />

@@ -58,7 +58,7 @@ export const AppSelect: React.FC<AppSelectProps> = ({
 
   return (
     <div className={`space-y-1.5 ${className}`}>
-      {label && <Label>{label}</Label>}
+      {label && <Label className="whitespace-nowrap">{label}</Label>}
 
       <Select
         value={currentValue || ""}
