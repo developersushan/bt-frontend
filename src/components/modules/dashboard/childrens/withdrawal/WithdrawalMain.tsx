@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useEffect } from "react";
 import { useForm } from "@tanstack/react-form";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,8 @@ import {
 import AppField from "@/components/shared/form/AppField";
 import { useProfileStore } from "@/lib/useModalStore";
 import MobileHeader from "../MobileHeader";
+import { getPersonalCenterEwalletAction } from "@/services/my-account.service";
+import { useQuery } from "@tanstack/react-query";
 const withdrawalMethods = [
   { id: "bkash", name: "Bkash", logoText: "bKash", color: "text-pink-600" },
   { id: "nagad", name: "Nagad", logoText: "নগদ", color: "text-orange-600" },
@@ -24,6 +26,13 @@ const withdrawalMethods = [
 ];
 
 export default function WithdrawalPaymentTabs() {
+  const { data: ewalletData, isLoading } = useQuery({
+    queryKey: ["get-personal-center-ewallet"],
+    queryFn: getPersonalCenterEwalletAction,
+  });
+
+  console.log(ewalletData);
+
   const [showPassword, setShowPassword] = React.useState(false);
   const { setActiveTab } = useProfileStore();
   // TanStack Form Setup
@@ -38,6 +47,14 @@ export default function WithdrawalPaymentTabs() {
       form.reset();
     },
   });
+
+  useEffect(() => {
+    const ewalletType = ewalletData?.data?.ewallet_type;
+
+    if (withdrawalMethods.some((method) => method.id === ewalletType)) {
+      form.setFieldValue("method", ewalletType);
+    }
+  }, [ewalletData, form]);
 
   return (
     <div>
@@ -68,82 +85,131 @@ export default function WithdrawalPaymentTabs() {
           <div className="lg:col-span-8 space-y-6">
             {/* Payment Method Selection Using Shadcn Tabs */}
             <form.Field name="method">
-              {(methodField) => (
-                <Tabs
-                  value={methodField.state.value}
-                  onValueChange={(val) => methodField.handleChange(val)}
-                  className="w-full"
-                >
-                  <div className="flex items-center gap-3">
-                    <TabsList className="bg-transparent h-auto p-0 gap-3 flex-wrap justify-start">
+              {(methodField) => {
+                const isWalletLinked =
+                  methodField.state.value === ewalletData?.data?.ewallet_type;
+
+                const selectedMethod = withdrawalMethods.find(
+                  (method) => method.id === methodField.state.value,
+                );
+
+                return (
+                  <>
+                    {/* Payment Method Selection */}
+                    <Tabs
+                      value={methodField.state.value}
+                      onValueChange={(val) => methodField.handleChange(val)}
+                      className="w-full"
+                    >
+                      <div className="flex items-center gap-3">
+                        <TabsList className="bg-transparent h-auto p-0 gap-3 flex-wrap justify-start">
+                          {withdrawalMethods.map((method) => (
+                            <TabsTrigger
+                              key={method.id}
+                              value={method.id}
+                              className="flex items-center gap-2.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-slate-300 data-active:border-red-500 data-active:ring-2 data-active:ring-red-500 data-active:bg-white shadow-xs cursor-pointer transition-all"
+                            >
+                              <span
+                                className={`font-extrabold text-sm ${method.color}`}
+                              >
+                                {method.logoText}
+                              </span>
+                              <span className="text-sm font-medium text-slate-600">
+                                {method.name}
+                              </span>
+                            </TabsTrigger>
+                          ))}
+                        </TabsList>
+
+                        <button
+                          type="button"
+                          className="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+
                       {withdrawalMethods.map((method) => (
-                        <TabsTrigger
+                        <TabsContent
                           key={method.id}
                           value={method.id}
-                          className="flex items-center gap-2.5 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:border-slate-300 data-active:border-red-500 data-active:ring-2 data-active:ring-red-500 data-active:bg-white shadow-xs cursor-pointer transition-all"
+                          className="mt-4 focus-visible:outline-none"
                         >
-                          <span
-                            className={`font-extrabold text-sm ${method.color}`}
-                          >
-                            {method.logoText}
-                          </span>
-                          <span className="text-sm font-medium text-slate-600">
-                            {method.name}
-                          </span>
-                        </TabsTrigger>
+                          <div className="p-3 bg-orange-50/80 border border-orange-100 rounded-lg text-xs">
+                            <span className="text-orange-600 font-medium">
+                              {method.name} Withdrawal Time :{" "}
+                            </span>
+                            <span className="text-red-500 font-bold">
+                              24 hours
+                            </span>
+                          </div>
+                        </TabsContent>
                       ))}
-                    </TabsList>
+                    </Tabs>
 
-                    <button
-                      type="button"
-                      className="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors shadow-xs cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                    {/* Wallet Card Section */}
+                    {isLoading ? (
+                      <div className="h-36 w-full animate-pulse rounded-2xl bg-slate-100 mt-6" />
+                    ) : isWalletLinked ? (
+                      <div className="mt-6">
+                        {/* Your Existing Gradient Wallet Card */}
+                        <div className="relative w-full max-w-md overflow-hidden rounded-2xl bg-linear-to-br from-violet-500 via-blue-400 to-cyan-400 p-5 text-white shadow-xl">
+                          <div className="relative z-10 flex flex-col gap-5">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="text-lg font-bold">
+                                  {selectedMethod?.name}
+                                </p>
+                                <p className="text-[10px] tracking-widest text-white/70">
+                                  LINKED E-WALLET
+                                </p>
+                              </div>
+                              <span className="rounded-full bg-white/20 px-3 py-1 text-xs">
+                                ACTIVE
+                              </span>
+                            </div>
 
-                  {/* Tab Specific Extra Notice or Content (Optional) */}
-                  {withdrawalMethods.map((method) => (
-                    <TabsContent
-                      key={method.id}
-                      value={method.id}
-                      className="mt-4 focus-visible:outline-none"
-                    >
-                      <div className="p-3 bg-orange-50/80 border border-orange-100 rounded-lg text-xs">
-                        <span className="text-orange-600 font-medium">
-                          {method.name} Withdrawal Time :{" "}
-                        </span>
-                        <span className="text-red-500 font-bold">24 hours</span>
+                            <div>
+                              <p className="text-[10px] text-white/70">
+                                Wallet Number
+                              </p>
+                              <p className="text-xl font-semibold tracking-wider">
+                                {ewalletData?.data?.ewallet_account_number
+                                  ? `******${String(ewalletData.data.ewallet_account_number).slice(-4)}`
+                                  : "••••••••"}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    </TabsContent>
-                  ))}
-                </Tabs>
-              )}
+                    ) : (
+                      <div className="mt-6 flex flex-col items-center justify-center py-6 px-4 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200 space-y-4">
+                        <div className="relative w-44 h-28 bg-linear-to-tr from-slate-200 to-slate-100 rounded-xl border border-slate-300 flex flex-col justify-between p-3 shadow-inner">
+                          <div className="w-8 h-6 bg-slate-300/80 rounded-md" />
+                          <div className="space-y-1">
+                            <div className="w-24 h-2 bg-slate-300/80 rounded-full" />
+                            <div className="w-16 h-2 bg-slate-300/80 rounded-full" />
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-slate-400 font-medium">
+                          No {selectedMethod?.name} wallet linked yet
+                        </p>
+
+                        <Button
+                          onClick={() => setActiveTab("link-ewallet")}
+                          type="button"
+                          className="bg-red-500 hover:bg-red-600 text-white rounded-full px-6 py-2 h-auto text-xs font-semibold shadow-md gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Add wallet
+                        </Button>
+                      </div>
+                    )}
+                  </>
+                );
+              }}
             </form.Field>
-
-            {/* Wallet Card Section */}
-            <div className="flex flex-col items-center justify-center py-6 px-4 bg-slate-50/60 rounded-2xl border border-dashed border-slate-200 space-y-4">
-              <div className="relative w-44 h-28 bg-linear-to-tr from-slate-200 to-slate-100 rounded-xl border border-slate-300 flex flex-col justify-between p-3 shadow-inner">
-                <div className="w-8 h-6 bg-slate-300/80 rounded-md" />
-                <div className="space-y-1">
-                  <div className="w-24 h-2 bg-slate-300/80 rounded-full" />
-                  <div className="w-16 h-2 bg-slate-300/80 rounded-full" />
-                </div>
-              </div>
-
-              <p className="text-xs text-slate-400 font-medium">
-                No E-Wallet linked yet
-              </p>
-
-              <Button
-                onClick={() => setActiveTab("link-ewallet")}
-                type="button"
-                className="bg-red-500 hover:bg-red-600 text-white rounded-full px-6 py-2 h-auto text-xs font-semibold shadow-md gap-1 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                Add wallet
-              </Button>
-            </div>
 
             {/* Input Fields */}
             <div className="space-y-4 text-xs font-semibold text-slate-600 pt-2">

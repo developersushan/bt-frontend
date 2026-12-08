@@ -200,6 +200,7 @@ export const changePasswordAction = async (payload: IChangePasswordPayload) => {
   }
 };
 
+
 export const profileUpdateAction = async (payload: UpdateProfilePayload) => {
   const parsedPayload = updateProfile.safeParse(payload);
   if (!parsedPayload.success) {

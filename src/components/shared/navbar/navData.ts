@@ -138,18 +138,43 @@ export const CATEGORY_ICONS: Record<string, string> = {
 // };
 export const navItems = [
   {
+    label: "INVITE",
+    href: "/invite",
+    image: "/images/categories/add-friend.png",
+  },
+  {
     label: "PROMOTION",
     href: "/promotion",
     image: "/images/categories/promotion.png",
   },
-  {
-    label: "INVITE FRIENDS",
-    href: "/invite",
-    image: "/images/categories/add-friend.png",
-  },
   { label: "REWARD", href: "/reward", image: "/images/categories/reward.png" },
   {
+    label: "REBATE",
+    href: "/rebate",
+    image: "/images/categories/mission.svg",
+  },
+  {
+    label: "VIP",
+    href: "/mission",
+    image: "/images/categories/mission.svg",
+  },
+  {
     label: "MISSION",
+    href: "/mission",
+    image: "/images/categories/mission.svg",
+  },
+  {
+    label: "ENGLISH",
+    href: "/mission",
+    image: "/images/categories/mission.svg",
+  },
+  {
+    label: "DOWNLOAD",
+    href: "/mission",
+    image: "/images/categories/mission.svg",
+  },
+  {
+    label: "CUSTOMER SERVICE",
     href: "/mission",
     image: "/images/categories/mission.svg",
   },

@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/popover";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 
-import { Sidebar } from "./sidebar";
+import { Sidebar } from "./DashboardSidebar";
 import { useProfileStore } from "@/lib/useModalStore";
 import { DynamicTabContent } from "./DynamicTabContent";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

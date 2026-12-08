@@ -210,8 +210,13 @@ const DropdownMenu = ({
 
                 const profileTabs: Record<string, string> = {
                   reward: "reward-center",
-                  mission: "reward-center",
-                  "invite friends": "invite-friends",
+                  mission: "mission",
+                  "invite": "invite-friends",
+                  "rebate": "manual-rebate",
+                  "vip": "vip",
+                  "english": "english",
+                  "app download": "app-download",
+                  "customer service": "customer-service",
                 };
 
                 const tab = profileTabs[normalizedLabel];

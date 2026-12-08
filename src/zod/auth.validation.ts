@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { z } from "zod";
 
 export const loginZodSchema = z.object({
@@ -72,14 +73,30 @@ export const changePasswordZodSchema = z
   });
 
 export const updateProfile = z.object({
-  withdrawer_name: z.string().min(1, "Withdrawer name is required"),
+  withdrawer_name: z.string().optional(),
   nickname: z.string().optional(),
   facebook_id: z.string().optional(),
   google_id: z.string().optional(),
   whatsapp: z.string().optional(),
   email: z.string().optional(),
-  phone: z.string().min(1, "Phone number is required"),
+  phone: z.string().optional(),
 });
+
+// zod/auth.validation.ts
+export const getUpdateProfileSchema = (existingData?: any) =>
+  z.object({
+    withdrawer_name: existingData?.withdrawer_name
+      ? z.string().optional()
+      : z.string().min(1, "Withdrawer name is required"),
+    nickname: z.string().optional(),
+    facebook_id: z.string().optional(),
+    google_id: z.string().optional(),
+    whatsapp: z.string().optional(),
+    email: z.string().optional(),
+    phone: existingData?.phone
+      ? z.string().optional()
+      : z.string().min(1, "Phone number is required"),
+  });
 
 export type UpdateProfilePayload = z.infer<typeof updateProfile>;
 export type ILoginPayload = z.infer<typeof loginZodSchema>;

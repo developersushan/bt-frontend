@@ -2,15 +2,21 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, CreditCard } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import AppField from "@/components/shared/form/AppField";
 import { useForm } from "@tanstack/react-form";
 import AppSubmitButton from "@/components/shared/form/AppSubmitButton";
 import { EwalletPayload, ewalletSchema } from "@/zod/my-account.validation";
 import { toast } from "sonner";
-import { useMutation } from "@tanstack/react-query";
-import { eWalletAction } from "@/services/my-account.service";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  eWalletAction,
+  getPersonalCenterEwalletAction,
+} from "@/services/my-account.service";
 import { AppSelect } from "@/components/shared/form/AppSelect.tsx";
+import MyEWallet from "./My E-Wallet";
+import LoadingState from "@/components/shared/Loading";
+
 const initialize: EwalletPayload = {
   name_on_card: "",
   ewallet_type: "bkash",
@@ -18,21 +24,49 @@ const initialize: EwalletPayload = {
   transaction_password: "",
   transaction_password_confirmation: "",
 };
+
 export default function LinkEWallet() {
+  const queryClient = useQueryClient();
+
+  const { data: ewalletData, isLoading: ewalletLoading } = useQuery({
+    queryKey: ["get-personal-center-ewallet"],
+    queryFn: getPersonalCenterEwalletAction,
+  });
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [selectedWallet, setSelectedWallet] = useState("nagad");
+  const [selectedWallet, setSelectedWallet] = useState(initialize.ewallet_type);
 
   const { isPending, mutateAsync } = useMutation({
     mutationKey: ["ewallet"],
     mutationFn: (payload: EwalletPayload) => eWalletAction(payload),
   });
+
+  const existingData = ewalletData?.data;
+
+  const matchedWallet = Array.isArray(existingData)
+    ? existingData.find(
+        (item: any) =>
+          item?.ewallet_type?.toLowerCase() === selectedWallet?.toLowerCase(),
+      )
+    : existingData?.ewallet_type?.toLowerCase() ===
+        selectedWallet?.toLowerCase()
+      ? existingData
+      : null;
+
+  const isWalletAlreadyLinked = Boolean(matchedWallet);
+
   const form = useForm({
     defaultValues: initialize,
     validators: {
       onChange: ewalletSchema,
     },
     onSubmit: async ({ value }) => {
+      if (isWalletAlreadyLinked) {
+        toast.error(`${selectedWallet.toUpperCase()} is already linked!`);
+        return;
+      }
+
       const toastId = toast.loading("Updating e-wallet details...");
 
       try {
@@ -45,7 +79,13 @@ export default function LinkEWallet() {
         }
 
         toast.success("E-wallet updated successfully!", { id: toastId });
+
+        await queryClient.invalidateQueries({
+          queryKey: ["get-personal-center-ewallet"],
+        });
+
         form.reset();
+        setSelectedWallet(initialize.ewallet_type);
       } catch (err: any) {
         console.error(err);
         const errorMessage =
@@ -57,6 +97,10 @@ export default function LinkEWallet() {
       }
     },
   });
+
+  if (ewalletLoading) {
+    return <LoadingState />;
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-full bg-white text-slate-800">
@@ -94,6 +138,7 @@ export default function LinkEWallet() {
                     ]}
                     onValueChange={(val: any) => {
                       setSelectedWallet(val);
+                      field.handleChange(val);
                     }}
                   />
                 )}
@@ -113,8 +158,12 @@ export default function LinkEWallet() {
                     <AppField
                       field={field}
                       type="text"
-                      placeholder="Please enter the full name of the payee"
-                      className={`space-y-0!`}
+                      disabled={isWalletAlreadyLinked}
+                      placeholder={
+                        matchedWallet?.name_on_card ||
+                        "Please enter the full name of the payee"
+                      }
+                      className="space-y-0!"
                     />
                   )}
                 </form.Field>
@@ -129,7 +178,7 @@ export default function LinkEWallet() {
                 E-wallet type :
               </label>
               <div className="col-span-2">
-                <span className="inline-block px-8 py-1 border border-red-400 text-red-500 text-xs font-medium rounded bg-white">
+                <span className="inline-block px-8 py-1 border border-red-400 text-red-500 text-xs font-medium rounded bg-white uppercase">
                   {selectedWallet}
                 </span>
               </div>
@@ -145,8 +194,12 @@ export default function LinkEWallet() {
                     <AppField
                       field={field}
                       type="text"
-                      placeholder={`Please fill in ${selectedWallet} account number`}
-                      className={`space-y-0!`}
+                      disabled={isWalletAlreadyLinked}
+                      placeholder={
+                        matchedWallet?.ewallet_account_number ||
+                        `Please enter ${selectedWallet} account number`
+                      }
+                      className="space-y-0!"
                     />
                   )}
                 </form.Field>
@@ -155,7 +208,6 @@ export default function LinkEWallet() {
           </div>
 
           {/* Transaction Password Section */}
-
           <div className="grid grid-cols-3 items-center gap-2">
             <label className="text-xs text-slate-600 font-normal leading-tight">
               Transaction Password :
@@ -167,7 +219,8 @@ export default function LinkEWallet() {
                     field={field}
                     type={showPassword ? "text" : "password"}
                     placeholder="Please enter transaction password"
-                    className={`space-y-0!`}
+                    className="space-y-0!"
+                    disabled={isWalletAlreadyLinked}
                     appendClassName="inset-y-2"
                     append={
                       <button
@@ -198,8 +251,9 @@ export default function LinkEWallet() {
                   <AppField
                     field={field}
                     type={showConfirmPassword ? "text" : "password"}
+                    disabled={isWalletAlreadyLinked}
                     placeholder="Please enter confirm password"
-                    className={`space-y-0!`}
+                    className="space-y-0!"
                     appendClassName="inset-y-2"
                     append={
                       <button
@@ -222,17 +276,23 @@ export default function LinkEWallet() {
             </div>
           </div>
 
-          {/* Submit Button */}
-          <div className="pt-2">
-            <form.Subscribe
-              selector={(s) => [s.canSubmit, s.isSubmitting] as const}
-            >
-              {([canSubmit, isSubmitting]) => (
+          {/* Submit Button & Warning */}
+          <div className="pt-2 space-y-2">
+            {isWalletAlreadyLinked && (
+              <p className="text-xs text-amber-600 font-medium">
+                * This {selectedWallet.toUpperCase()} wallet is already linked.
+                Select another wallet type to add.
+              </p>
+            )}
+
+            <form.Subscribe selector={(s) => [s.isSubmitting] as const}>
+              {([isSubmitting]) => (
                 <AppSubmitButton
                   isPending={isSubmitting || isPending}
                   pendingLabel="Updating..."
-                  disabled={!canSubmit}
-                  className="px-6 py-2.5 w-26 h-9  bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-full shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                  // এখানে শুধু isWalletAlreadyLinked চেক করবে, canSubmit দিয়ে আটকে রাখবে না
+                  disabled={isWalletAlreadyLinked}
+                  className="px-6 py-2.5 w-26 h-9 bg-teal-600 hover:bg-teal-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-xs rounded-full shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer active:scale-95"
                 >
                   Submit
                 </AppSubmitButton>
@@ -243,24 +303,7 @@ export default function LinkEWallet() {
       </div>
 
       {/* 🔹 Right Column: Registered List / Empty State */}
-      <div className="border-t md:border-t-0 md:border-l border-slate-200 pt-6 md:pt-6 pl-6 flex flex-col justify-start">
-        <div className="flex items-center gap-2 border-l-4 border-red-500 pl-2 mb-8">
-          <h2 className="text-base font-semibold text-slate-700">
-            Registered E-wallet{" "}
-            <span className="text-slate-500 font-normal text-sm">(0/5)</span>
-          </h2>
-        </div>
-
-        {/* Empty State Illustration */}
-        <div className="flex flex-col items-center justify-center my-auto py-12 space-y-3">
-          <div className="p-4 bg-slate-50 rounded-full border border-slate-100">
-            <CreditCard className="w-16 h-16 text-slate-300 stroke-1" />
-          </div>
-          <p className="text-xs font-normal text-slate-400">
-            No E-Wallet linked yet
-          </p>
-        </div>
-      </div>
+      <MyEWallet ewalletData={ewalletData} />
     </div>
   );
 }

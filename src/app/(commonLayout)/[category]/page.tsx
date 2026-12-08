@@ -36,7 +36,7 @@ export default function CategoryPage() {
   }
 
   return (
-    <main className="container mx-auto space-y-6 px-4 py-8">
+    <main className="container mx-auto space-y-6 px-4 pb-8">
       <h1 className="text-xl font-bold text-white">
         {formatCategoryTitle(category)}
       </h1>

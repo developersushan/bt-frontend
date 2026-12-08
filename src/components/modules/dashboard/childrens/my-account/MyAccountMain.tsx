@@ -11,10 +11,11 @@ export default function MyAccountContent() {
     queryKey: ["get-personal-center"],
     queryFn: getPersonalCenterDashboardAction,
   });
+
   if (isLoading) {
     return <LoadingState />;
   }
-console.log(data);
+
   return (
     <div className="min-h-screen md:min-h-0 md:h-145 flex flex-col ">
       <MobileHeader title="My Account" />
