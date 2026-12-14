@@ -76,6 +76,22 @@ const MENU_ITEMS: MenuItem[] = [
     ],
   },
   {
+    name: "All Request ",
+    icon: <HiOutlineUserGroup />,
+    children: [
+      {
+        name: "Deposit Request",
+        slug: "/admin/all-request/deposit-request",
+        icon: <HiOutlineUsers />,
+      },
+      {
+        name: "Withdraw Request",
+        slug: "/admin/all-request/withdraw-request",
+        icon: <HiOutlineUserAdd />,
+      },
+    ],
+  },
+  {
     name: "Bet History",
     slug: "/admin/bet-history",
     icon: <HiOutlineTicket />,
@@ -84,6 +100,22 @@ const MENU_ITEMS: MenuItem[] = [
     name: "Transactions",
     slug: "/admin/transactions",
     icon: <HiOutlineCreditCard />,
+  },
+  {
+    name: "Payment System ",
+    icon: <HiOutlineUserGroup />,
+    children: [
+      {
+        name: "Payment Card Add",
+        slug: "/admin/payment-system/payment-card-add",
+        icon: <HiOutlineUsers />,
+      },
+      {
+        name: "Withdraw Request",
+        slug: "/admin/all-request/withdraw-request",
+        icon: <HiOutlineUserAdd />,
+      },
+    ],
   },
   {
     name: "Settings",
