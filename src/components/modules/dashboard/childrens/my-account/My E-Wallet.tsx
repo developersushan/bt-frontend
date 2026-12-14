@@ -23,52 +23,70 @@ const walletConfig: Record<
     borderClass: "border-purple-200",
   },
 };
+
 const MyEWallet = ({ ewalletData }: any) => {
-  const walletType = ewalletData?.data?.ewallet_type?.toLowerCase();
-  const config = walletType ? walletConfig[walletType] : null;
+  const ewallets = ewalletData?.data?.ewallets ?? {};
+
+  const linkedWallets = Object.values(ewallets);
+
   return (
     <div className="border-t md:border-t-0 md:border-l border-slate-200 pt-6 md:pt-6 px-6 flex flex-col justify-start">
       <div className="flex items-center gap-2 border-l-4 border-red-500 pl-2 mb-8">
         <h2 className="text-base font-semibold text-slate-700">
           Linked E-Wallet{" "}
           <span className="text-slate-500 font-normal text-sm">
-            ({config ? "1/5" : "0/5"})
+            ({linkedWallets.length}/3)
           </span>
         </h2>
       </div>
 
-      {config ? (
-        <div
-          className={`p-4 rounded-xl border ${config.bgClass} transition-all flex items-center justify-between shadow-2xs`}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className={`p-2.5 rounded-lg bg-white shadow-sm border ${config.borderClass} flex items-center justify-center`}
-            >
-              <CreditCard className={`w-6 h-6 ${config.textClass}`} />
-            </div>
-            <div>
-              <h3
-                className={`font-bold text-base uppercase tracking-wide ${config.textClass}`}
+      {linkedWallets.length > 0 ? (
+        <div className="space-y-3">
+          {linkedWallets.map((wallet: any) => {
+            const config = walletConfig[wallet.ewallet_type.toLowerCase()];
+
+            if (!config) return null;
+
+            return (
+              <div
+                key={wallet.ewallet_type}
+                className={`p-4 rounded-xl border ${config.bgClass} transition-all flex items-center justify-between shadow-2xs`}
               >
-                {config.label}
-              </h3>
-              <p className="text-xs text-slate-500 font-medium">
-                Connected Account
-              </p>
-            </div>
-          </div>
-          <span
-            className={`px-2.5 py-1 text-xs font-semibold bg-white border ${config.borderClass} text-emerald-600 rounded-full shadow-2xs`}
-          >
-            Active
-          </span>
+                <div className="flex items-center gap-3">
+                  <div
+                    className={`p-2.5 rounded-lg bg-white shadow-sm border ${config.borderClass} flex items-center justify-center`}
+                  >
+                    <CreditCard className={`w-6 h-6 ${config.textClass}`} />
+                  </div>
+
+                  <div>
+                    <h3
+                      className={`font-bold text-base uppercase tracking-wide ${config.textClass}`}
+                    >
+                      {config.label}
+                    </h3>
+
+                    <p className="text-xs text-slate-500 font-medium">
+                      ****{wallet.account_number.slice(-4)}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  className={`px-2.5 py-1 text-xs font-semibold bg-white border ${config.borderClass} text-emerald-600 rounded-full shadow-2xs`}
+                >
+                  Active
+                </span>
+              </div>
+            );
+          })}
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center my-auto py-12 space-y-3">
           <div className="p-4 bg-slate-50 rounded-full border border-slate-100">
             <CreditCard className="w-16 h-16 text-slate-300 stroke-1" />
           </div>
+
           <p className="text-xs font-normal text-slate-400">
             No E-Wallet linked yet
           </p>

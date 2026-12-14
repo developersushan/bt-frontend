@@ -12,6 +12,7 @@ export default function MyAccountContent() {
     queryFn: getPersonalCenterDashboardAction,
   });
 
+  console.log(data,'data');
   if (isLoading) {
     return <LoadingState />;
   }
