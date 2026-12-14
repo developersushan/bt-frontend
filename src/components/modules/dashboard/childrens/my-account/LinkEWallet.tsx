@@ -42,17 +42,11 @@ export default function LinkEWallet() {
     mutationFn: (payload: EwalletPayload) => eWalletAction(payload),
   });
 
-  const existingData = ewalletData?.data;
+  const walletType = selectedWallet?.toLowerCase();
 
-  const matchedWallet = Array.isArray(existingData)
-    ? existingData.find(
-        (item: any) =>
-          item?.ewallet_type?.toLowerCase() === selectedWallet?.toLowerCase(),
-      )
-    : existingData?.ewallet_type?.toLowerCase() ===
-        selectedWallet?.toLowerCase()
-      ? existingData
-      : null;
+  const matchedWallet = walletType
+    ? (ewalletData?.data?.ewallets?.[walletType] ?? null)
+    : null;
 
   const isWalletAlreadyLinked = Boolean(matchedWallet);
 
@@ -196,7 +190,7 @@ export default function LinkEWallet() {
                       type="text"
                       disabled={isWalletAlreadyLinked}
                       placeholder={
-                        matchedWallet?.ewallet_account_number ||
+                        matchedWallet?.account_number ||
                         `Please enter ${selectedWallet} account number`
                       }
                       className="space-y-0!"

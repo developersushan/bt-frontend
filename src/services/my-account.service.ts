@@ -9,9 +9,9 @@ import {
   TransactionPayload,
 } from "@/zod/my-account.validation";
 
-export const getPersonalCenterDashboardAction = async () => {
-  return await fetcher<any>("/user/personal-center/dashboard");
-};
+  export const getPersonalCenterDashboardAction = async () => {
+    return await fetcher<any>("/user/personal-center/dashboard");
+  };
 
 export const getPersonalCenterEwalletAction = async () => {
   return await fetcher<any>("/user/personal-center/ewallet");
@@ -76,3 +76,6 @@ export const changeTransactionPasswordAction = async (
     };
   }
 };
+
+
+
