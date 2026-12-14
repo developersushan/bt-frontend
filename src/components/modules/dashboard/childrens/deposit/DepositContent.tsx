@@ -12,6 +12,8 @@ import {
   AlertCircle,
   BanknoteArrowUp,
   CreditCard,
+  Copy,
+  Check,
 } from "lucide-react";
 import MobileHeader from "../MobileHeader";
 import { Button } from "@/components/ui/button";
@@ -74,6 +76,9 @@ export default function DepositContent() {
     mutationFn: (payload: DepositPayload) => depositAction(payload),
   });
 
+  const [copied, setCopied] = useState(false);
+
+
   // States
   const [selectedMethod, setSelectedMethod] = useState(depositMethods[0].id);
 
@@ -125,48 +130,54 @@ export default function DepositContent() {
   };
 
   // Final Deposit Submit
-const handleDepositSubmit = async () => {
-  if (!trxId.trim() || isSubmitting) return;
+  const handleDepositSubmit = async () => {
+    if (!trxId.trim() || isSubmitting) return;
 
-  const toastId = toast.loading("Processing your deposit...");
+    const toastId = toast.loading("Processing your deposit...");
 
-  const payload = {
-    amount: Number(amount),
-    payment_method: selectedMethod,
-    payment_channel: selectedChannel,
-    reference: trxId.trim(),
-  };
-console.log(payload);
-  try {
-    setIsSubmitting(true);
+    const payload = {
+      amount: Number(amount),
+      payment_method: selectedMethod,
+      payment_channel: selectedChannel,
+      reference: trxId.trim(),
+    };
+    console.log(payload);
+    try {
+      setIsSubmitting(true);
 
-    const result = await mutateAsync(payload);
+      const result = await mutateAsync(payload);
 
-    if (!result?.data?.id) {
-      toast.error(result?.message || "Deposit failed!", {
+      if (!result?.data?.id) {
+        toast.error(result?.message || "Deposit failed!", {
+          id: toastId,
+        });
+        return;
+      }
+
+      toast.success(
+        result.message || "Deposit request submitted successfully!",
+        { id: toastId },
+      );
+
+      setIsModalOpen(false);
+      setTrxId("");
+    } catch (error) {
+      console.error("Deposit failed:", error);
+
+      toast.error("Failed to submit deposit. Please try again.", {
         id: toastId,
       });
-      return;
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    toast.success(
-      result.message || "Deposit request submitted successfully!",
-      { id: toastId },
-    );
-
-    setIsModalOpen(false);
-    setTrxId("");
-  } catch (error) {
-    console.error("Deposit failed:", error);
-
-    toast.error("Failed to submit deposit. Please try again.", {
-      id: toastId,
-    });
-  } finally {
-    setIsSubmitting(false);
-  }
-};
-
+  const handleCopy = async () => {
+    const depositNumber = "01834418794"; 
+    await navigator.clipboard.writeText(depositNumber);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
   return (
     <div>
       <MobileHeader
@@ -426,7 +437,7 @@ console.log(payload);
             </DialogHeader>
           </div>
 
-          <div className="space-y-5 p-6">
+          <div className="space-y-5 p-4">
             {/* Payment Summary */}
             <div className="space-y-3 rounded-xl border border-slate-800 bg-slate-900 p-4">
               <div className="flex items-center justify-between">
@@ -450,6 +461,39 @@ console.log(payload);
                     ৳{Number(amount).toLocaleString("en-BD")}
                   </span>
                 </div>
+              </div>
+            </div>
+
+            {/* Static Number with Side Button */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-slate-200">
+                Number
+                <span className="ml-1 text-red-400">*</span>
+              </label>
+
+              <div className="flex h-12 items-center justify-between rounded-md border border-slate-700 bg-slate-900 pl-3.5 pr-1.5">
+                <span className="font-mono text-sm font-semibold tracking-wider text-white">
+                  {/* {depositNumber} */}
+                  01834418794
+                </span>
+
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex h-9 items-center gap-1.5 rounded border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 hover:text-white active:scale-95 cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      <span className="text-emerald-400">Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-blue-400" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
               </div>
             </div>
 
