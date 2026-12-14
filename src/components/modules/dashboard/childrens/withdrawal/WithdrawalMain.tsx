@@ -49,10 +49,14 @@ export default function WithdrawalPaymentTabs() {
   });
 
   useEffect(() => {
-    const ewalletType = ewalletData?.data?.ewallet_type;
+    const ewallets = ewalletData?.data?.ewallets ?? {};
 
-    if (withdrawalMethods.some((method) => method.id === ewalletType)) {
-      form.setFieldValue("method", ewalletType);
+    const linkedWallet = withdrawalMethods.find(
+      (method) => ewallets[method.id]?.ewallet_type === method.id,
+    );
+
+    if (linkedWallet) {
+      form.setFieldValue("method", linkedWallet.id);
     }
   }, [ewalletData, form]);
 
@@ -87,7 +91,9 @@ export default function WithdrawalPaymentTabs() {
             <form.Field name="method">
               {(methodField) => {
                 const isWalletLinked =
-                  methodField.state.value === ewalletData?.data?.ewallet_type;
+                  methodField.state.value ===
+                  ewalletData?.data?.ewallets?.[methodField.state.value]
+                    ?.ewallet_type;
 
                 const selectedMethod = withdrawalMethods.find(
                   (method) => method.id === methodField.state.value,
