@@ -26,21 +26,21 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { DepositPayload } from "@/zod/deposit.validation";
-import { depositAction } from "@/services/deposit.service";
-import { useMutation } from "@tanstack/react-query";
+import { depositAction, getPaymentAction } from "@/services/deposit.service";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 const depositMethods = [
   {
-    id: "bKash",
+    id: "bKash-send",
     name: "bKash Send Money",
     type: "bKash",
     badge: "Fastest",
     channels: [
       { id: "vip_channel", name: "VIP Channel (Instant)", fee: "0%" },
-      { id: "c2", name: "Express Pay Channel", fee: "0%" },
-      { id: "c3", name: "Standard Payment Channel", fee: "0%" },
-      { id: "c3_2", name: "Merchant Auto Pay", fee: "0%" },
+      { id: "express_pay", name: "Express Pay Channel", fee: "0%" },
+      { id: "standard_pay", name: "Standard Payment Channel", fee: "0%" },
+      { id: "merchant_auto", name: "Merchant Auto Pay", fee: "0%" },
     ],
   },
   {
@@ -49,8 +49,8 @@ const depositMethods = [
     type: "Nagad",
     badge: "Popular",
     channels: [
-      { id: "c4", name: "Nagad VIP Express", fee: "0%" },
-      { id: "c5", name: "Quick Pay Channel", fee: "0%" },
+      { id: "nagad_vip_express", name: "Nagad VIP Express", fee: "0%" },
+      { id: "quick_pay_channel", name: "Quick Pay Channel", fee: "0%" },
     ],
   },
   {
@@ -58,14 +58,18 @@ const depositMethods = [
     name: "Nagad VIP Cashout",
     type: "Nagad",
     badge: "VIP",
-    channels: [{ id: "c6", name: "Direct Agent Cashout", fee: "0%" }],
+    channels: [
+      { id: "direct_agent_cashout", name: "Direct Agent Cashout", fee: "0%" },
+    ],
   },
   {
     id: "bkash-cashout",
     name: "bKash VIP Cashout",
     type: "bKash",
     badge: "VIP",
-    channels: [{ id: "c7", name: "Merchant Cashout Line", fee: "0%" }],
+    channels: [
+      { id: "merchant_cashout_line", name: "Merchant Cashout Line", fee: "0%" },
+    ],
   },
 ];
 
@@ -75,12 +79,24 @@ export default function DepositContent() {
   const { isPending, mutateAsync } = useMutation({
     mutationFn: (payload: DepositPayload) => depositAction(payload),
   });
-
+    const { data, isLoading } = useQuery({
+      queryKey: ["get-payment-cards"],
+      queryFn: getPaymentAction,
+    });
+console.log(data?.data,"payment-cards");
   const [copied, setCopied] = useState(false);
+  const [depositNumber, setDepositNumber] = useState("");
+
 
 
   // States
   const [selectedMethod, setSelectedMethod] = useState(depositMethods[0].id);
+
+const filterDepositNumber = (data?.data ?? []).filter(
+  (item) => item.type === selectedMethod
+);
+
+
 
   const [selectedChannel, setSelectedChannel] = useState(
     depositMethods[0].channels[0].id,
@@ -141,7 +157,7 @@ export default function DepositContent() {
       payment_channel: selectedChannel,
       reference: trxId.trim(),
     };
-    console.log(payload);
+
     try {
       setIsSubmitting(true);
 
@@ -173,7 +189,7 @@ export default function DepositContent() {
   };
 
   const handleCopy = async () => {
-    const depositNumber = "01834418794"; 
+    const depositNumber = "01834418794";
     await navigator.clipboard.writeText(depositNumber);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
