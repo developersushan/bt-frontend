@@ -33,3 +33,8 @@ export const depositAction = async (payload: DepositPayload) => {
     };
   }
 };
+
+
+export const getPaymentAction = async () => {
+  return await fetcher<any>("/payment-cards");
+};

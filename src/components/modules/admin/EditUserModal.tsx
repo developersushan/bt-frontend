@@ -72,7 +72,7 @@ const EditUserModal: React.FC<EditUserModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-[#111827] border-gray-800 text-white sm:max-w-[500px]">
+      <DialogContent className="bg-[#111827] border-gray-800 text-white sm:max-w-125">
         <DialogHeader>
           <DialogTitle className="text-xl">Edit User</DialogTitle>
           <DialogDescription className="text-gray-400">
