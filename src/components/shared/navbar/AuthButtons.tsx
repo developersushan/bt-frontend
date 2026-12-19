@@ -52,6 +52,8 @@ import LoginForm from "@/components/modules/auth/LoginForm";
 import RegisterForm from "@/components/modules/auth/RegisterForm";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useModalStore } from "@/lib/useModalStore";
+import { toast } from "sonner";
+import { SESSION_END_MESSAGES } from "@/components/shared/SessionWatcher";
 
 function AuthModalFromQuery() {
   const pathname = usePathname();
@@ -65,8 +67,15 @@ function AuthModalFromQuery() {
 
     setActiveModal(auth);
 
+    // Set by the admin guard when the backend rejected the session.
+    const session = searchParams.get("session");
+    if (session === "expired" || session === "disabled") {
+      toast.error(SESSION_END_MESSAGES[session], { id: "session-ended" });
+    }
+
     const nextSearchParams = new URLSearchParams(searchParams.toString());
     nextSearchParams.delete("auth");
+    nextSearchParams.delete("session");
     const query = nextSearchParams.toString();
     router.replace(query ? `${pathname}?${query}` : pathname, {
       scroll: false,

@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { clearServerFieldError } from "@/lib/form-errors";
 import type { AnyFieldApi } from "@tanstack/react-form";
 
 const getErrorMessage = (error: unknown) => {
@@ -67,7 +68,10 @@ const AppField = ({
           value={field.state.value}
           placeholder={placeholder}
           onBlur={field.handleBlur}
-          onChange={(e) => field.handleChange(e.target.value)}
+          onChange={(e) => {
+            clearServerFieldError(field);
+            field.handleChange(e.target.value);
+          }}
           disabled={disabled}
           aria-invalid={hasError}
           aria-describedby={hasError ? `${field.name}-error` : undefined}

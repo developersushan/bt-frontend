@@ -28,6 +28,7 @@ import {
 import { DepositPayload } from "@/zod/deposit.validation";
 import { depositAction, getPaymentAction } from "@/services/deposit.service";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { unwrapActionResult } from "@/lib/action-result";
 import { toast } from "sonner";
 
 const depositMethods = [
@@ -81,9 +82,8 @@ export default function DepositContent() {
   });
     const { data, isLoading } = useQuery({
       queryKey: ["get-payment-cards"],
-      queryFn: getPaymentAction,
+      queryFn: async () => unwrapActionResult(await getPaymentAction()),
     });
-console.log(data?.data,"payment-cards");
   const [copied, setCopied] = useState(false);
   const [depositNumber, setDepositNumber] = useState("");
 
@@ -163,7 +163,7 @@ const filterDepositNumber = (data?.data ?? []).filter(
 
       const result = await mutateAsync(payload);
 
-      if (!result?.data?.id) {
+      if (!result.ok || !result.data?.id) {
         toast.error(result?.message || "Deposit failed!", {
           id: toastId,
         });
@@ -177,9 +177,7 @@ const filterDepositNumber = (data?.data ?? []).filter(
 
       setIsModalOpen(false);
       setTrxId("");
-    } catch (error) {
-      console.error("Deposit failed:", error);
-
+    } catch {
       toast.error("Failed to submit deposit. Please try again.", {
         id: toastId,
       });

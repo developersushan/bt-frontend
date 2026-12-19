@@ -83,8 +83,11 @@ export function GameCardBadge({
   variant = "default",
   className,
   ...props
-}: any) {
-  const variantStyles = {
+}: GameCardBadgeProps) {
+  const variantStyles: Record<
+    NonNullable<GameCardBadgeProps["variant"]>,
+    string
+  > = {
     hot: "bg-amber-500/90 text-black shadow-[0_0_8px_rgba(245,158,11,0.6)]",
     new: "bg-teal-foreground text-[#022421] shadow-[0_0_8px_rgba(0,255,196,0.6)]",
     live: "bg-rose-600 text-white animate-pulse shadow-[0_0_8px_rgba(225,29,72,0.6)]",

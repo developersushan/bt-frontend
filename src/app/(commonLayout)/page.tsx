@@ -12,17 +12,18 @@ import AnnouncementModal from "./_home/AnnouncementModal";
 import { NavbarActionButtons } from "@/components/shared/navbar/NavbarActionButtons";
 import { getUserInfo } from "@/services/auth.service";
 import { getUserBanners } from "@/services/banner.service";
+import { unwrapActionResult } from "@/lib/action-result";
 
 const CommonHomePage = async () => {
   const userInfo = await getUserInfo();
   const queryClient = new QueryClient();
   await queryClient.prefetchQuery({
     queryKey: ["games"],
-    queryFn: () => getAllGames(),
+    queryFn: async () => unwrapActionResult(await getAllGames()),
   });
   await queryClient.prefetchQuery({
     queryKey: ["banners"],
-    queryFn: () => getUserBanners(),
+    queryFn: async () => unwrapActionResult(await getUserBanners()),
     staleTime: 60 * 1000,
   });
 

@@ -4,15 +4,16 @@ import { SecurityScoreCard } from "./SecurityScoreCard";
 import { SecuritySettings } from "./SecuritySettings";
 import { UserProfileCard } from "./UserProfileCard";
 import { useQuery } from "@tanstack/react-query";
+import { unwrapActionResult } from "@/lib/action-result";
 import LoadingState from "@/components/shared/Loading";
 
 export default function MyAccountContent() {
   const { data, isLoading } = useQuery({
     queryKey: ["get-personal-center"],
-    queryFn: getPersonalCenterDashboardAction,
+    queryFn: async () =>
+      unwrapActionResult(await getPersonalCenterDashboardAction()),
   });
 
-  console.log(data,'data');
   if (isLoading) {
     return <LoadingState />;
   }

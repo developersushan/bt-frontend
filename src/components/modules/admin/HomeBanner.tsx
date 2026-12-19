@@ -23,6 +23,7 @@ import {
   bannerUploadOne, // ⚡ NEW: add this to banner.service (see notes)
   getBanners,
 } from "@/services/admin/banner.service";
+import { unwrapActionResult } from "@/lib/action-result";
 
 // ───────────── Constants ─────────────
 const MAX_IMAGES = 20;
@@ -193,10 +194,8 @@ const normalizeUploadResponse = (res: unknown): { id: IdLike } => {
       : undefined);
 
   if (id === undefined || id === null) {
-    console.error("Unexpected upload response:", res);
-    throw new Error(
-      `Upload হয়েছে কিন্তু response এ id নেই: ${JSON.stringify(res)}`,
-    );
+    // Do not log or show the raw response body.
+    throw new Error("Upload হয়েছে কিন্তু response এ id নেই");
   }
   return { id };
 };
@@ -250,7 +249,7 @@ export default function HomeBanner() {
       );
 
       try {
-        await bannerCreate(formData);
+        unwrapActionResult(await bannerCreate(formData));
         setSubmitMessage("Banner সফলভাবে save হয়েছে");
         void fetchDataAndSetForm(); // refresh in background
       } catch (err) {
@@ -271,7 +270,9 @@ export default function HomeBanner() {
   const fetchDataAndSetForm = async () => {
     try {
       setIsFetching(true);
-      const res = (await getBanners()) as ApiResponse | BannerResponse[];
+      const res = unwrapActionResult(await getBanners()) as
+        | ApiResponse
+        | BannerResponse[];
       const bannersArray = Array.isArray(res) ? res : res.data || [];
 
       const fetchedBanners: BannerItem[] = bannersArray.map(
@@ -379,9 +380,9 @@ export default function HomeBanner() {
 
         // If this replaced an old saved banner, delete the old one now
         if (replacesId) {
-          bannerDelete(replacesId).catch((err) =>
-            console.error("Old banner delete failed:", err),
-          );
+          bannerDelete(replacesId)
+            .then(unwrapActionResult)
+            .catch((err) => console.error("Old banner delete failed:", err));
         }
       } catch (err) {
         console.error("Upload failed:", err);
@@ -500,7 +501,9 @@ export default function HomeBanner() {
     // If it was replacing a saved banner, that old one is removed too.
     if (current.file) {
       try {
-        if (current.replacesId) await bannerDelete(current.replacesId);
+        if (current.replacesId) {
+          unwrapActionResult(await bannerDelete(current.replacesId));
+        }
         removeFromUi();
       } catch (error) {
         console.error("Delete Error:", error);
@@ -511,7 +514,7 @@ export default function HomeBanner() {
 
     // Already on the server: delete via API
     try {
-      await bannerDelete(current.bannerId);
+      unwrapActionResult(await bannerDelete(current.bannerId));
       removeFromUi();
       setSubmitMessage("ব্যানার সফলভাবে ডিলিট হয়েছে");
     } catch (error) {

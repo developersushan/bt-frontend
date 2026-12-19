@@ -10,13 +10,14 @@ import {
 } from "@/components/ui/carousel";
 import { useQuery } from "@tanstack/react-query";
 import { getUserBanners } from "@/services/banner.service";
+import { unwrapActionResult } from "@/lib/action-result";
 import LoadingState from "@/components/shared/Loading";
 import Image from "next/image";
 
 export function BannerCarousel() {
   const { data, isLoading } = useQuery({
     queryKey: ["banners"],
-    queryFn: () => getUserBanners(),
+    queryFn: async () => unwrapActionResult(await getUserBanners()),
     staleTime: 60 * 1000,
     refetchOnMount: false,
     refetchOnWindowFocus: false,

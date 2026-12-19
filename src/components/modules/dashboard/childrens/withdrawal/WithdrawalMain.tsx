@@ -19,6 +19,7 @@ import { useProfileStore } from "@/lib/useModalStore";
 import MobileHeader from "../MobileHeader";
 import { getPersonalCenterEwalletAction } from "@/services/my-account.service";
 import { useQuery } from "@tanstack/react-query";
+import { unwrapActionResult } from "@/lib/action-result";
 const withdrawalMethods = [
   { id: "bkash", name: "Bkash", logoText: "bKash", color: "text-pink-600" },
   { id: "nagad", name: "Nagad", logoText: "নগদ", color: "text-orange-600" },
@@ -28,10 +29,9 @@ const withdrawalMethods = [
 export default function WithdrawalPaymentTabs() {
   const { data: ewalletData, isLoading } = useQuery({
     queryKey: ["get-personal-center-ewallet"],
-    queryFn: getPersonalCenterEwalletAction,
+    queryFn: async () =>
+      unwrapActionResult(await getPersonalCenterEwalletAction()),
   });
-
-  console.log(ewalletData);
 
   const [showPassword, setShowPassword] = React.useState(false);
   const { setActiveTab } = useProfileStore();
@@ -42,8 +42,9 @@ export default function WithdrawalPaymentTabs() {
       amount: "",
       password: "",
     },
-    onSubmit: async ({ value }) => {
-      console.log("Withdrawal Data Submitted:", value);
+    // Withdrawal submission is not wired to the backend yet (Phase 1).
+    // Never log these values: they include the transaction password.
+    onSubmit: async () => {
       form.reset();
     },
   });

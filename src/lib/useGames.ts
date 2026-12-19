@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { getAllGames } from "@/services/games.service";
-import { IGame } from "@/types/game.types";
+import { unwrapActionResult } from "@/lib/action-result";
 
 export const useGames = () => {
   const { isLoading, data: response } = useQuery({
     queryKey: ["games"],
-    queryFn: () => getAllGames(),
+    queryFn: async () => unwrapActionResult(await getAllGames()),
   });
 
-  const gamesByGroup = (response as unknown as Record<string, IGame[]>) ?? {};
+  const gamesByGroup = response ?? {};
 
   return {
     isLoading,

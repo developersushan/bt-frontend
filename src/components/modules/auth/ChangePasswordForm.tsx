@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -12,6 +11,7 @@ import {
   IChangePasswordPayload,
 } from "@/zod/auth.validation";
 import { toast } from "sonner";
+import { applyServerFieldErrors } from "@/lib/form-errors";
 import { useMutation } from "@tanstack/react-query";
 
 export function ChangePasswordForm() {
@@ -40,7 +40,8 @@ export function ChangePasswordForm() {
 
       try {
         const result = await mutateAsync(value);
-        if (result.status !== "success") {
+        if (!result.ok) {
+          applyServerFieldErrors(form, result.errors);
           toast.error(result.message || "Failed to update password", {
             id: toastId,
           });
@@ -49,13 +50,10 @@ export function ChangePasswordForm() {
 
         toast.success("Password updated successfully!", { id: toastId });
         form.reset();
-      } catch (err: any) {
-        console.log(err);
-        const errorMessage =
-          err?.response?.data?.body?.message ||
-          err?.message ||
-          "An error occurred while updating password";
-        toast.error(errorMessage, { id: toastId });
+      } catch {
+        toast.error("An error occurred while updating password", {
+          id: toastId,
+        });
       }
     },
   });

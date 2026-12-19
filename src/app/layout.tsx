@@ -4,6 +4,7 @@ import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import QueryProviders from "@/providers/QueryProvider";
 import { Toaster } from "@/components/ui/sonner";
+import { SessionWatcher } from "@/components/shared/SessionWatcher";
 
 const inter = Inter({
   variable: "--inter",
@@ -41,6 +42,7 @@ export default function RootLayout({
               },
             }}
           />
+          <SessionWatcher />
           <TooltipProvider>{children}</TooltipProvider>
         </QueryProviders>
       </body>

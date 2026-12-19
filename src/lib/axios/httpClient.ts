@@ -12,6 +12,15 @@ if (!API_BASE_URL) {
   );
 }
 
+/**
+ * Log only the status: axios errors carry the request config, including the
+ * Authorization header and request body.
+ */
+const errorStatus = (error: unknown) =>
+  axios.isAxiosError(error)
+    ? (error.response?.status ?? error.code ?? "network")
+    : "unknown";
+
 const axiosInstance = async () => {
   try {
     // const cookieStore = await cookies();
@@ -27,7 +36,7 @@ const axiosInstance = async () => {
     });
     return instance;
   } catch (error) {
-    console.error("[axiosInstance] Error creating axios instance:", error);
+    console.error("[axiosInstance] Error creating axios instance");
     throw error;
   }
 };
@@ -48,7 +57,7 @@ const httpGet = async <Tdata>(
     });
     return response.data.data;
   } catch (error) {
-    console.error(`GET request to ${endpoint} failed:`, error);
+    console.error(`GET request to ${endpoint} failed:`, errorStatus(error));
     throw error;
   }
 };
@@ -66,7 +75,7 @@ const httpPost = async <TData>(
     });
     return response.data?.data;
   } catch (error) {
-    console.error(`POST request to ${endpoint} failed:`, error);
+    console.error(`POST request to ${endpoint} failed:`, errorStatus(error));
     throw error;
   }
 };
@@ -84,7 +93,7 @@ const httpPut = async <TData>(
     });
     return response.data.data;
   } catch (error) {
-    console.error(`PUT request to ${endpoint} failed:`, error);
+    console.error(`PUT request to ${endpoint} failed:`, errorStatus(error));
     throw error;
   }
 };
@@ -102,7 +111,7 @@ const httpPatch = async <TData>(
     });
     return response.data.data;
   } catch (error) {
-    console.error(`PATCH request to ${endpoint} failed:`, error);
+    console.error(`PATCH request to ${endpoint} failed:`, errorStatus(error));
     throw error;
   }
 };
@@ -119,7 +128,7 @@ const httpDelete = async <TData>(
     });
     return response.data.data;
   } catch (error) {
-    console.error(`DELETE request to ${endpoint} failed:`, error);
+    console.error(`DELETE request to ${endpoint} failed:`, errorStatus(error));
     throw error;
   }
 };

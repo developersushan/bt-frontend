@@ -4,17 +4,47 @@
 // Since QueryClientProvider relies on useContext under the hood, we have to put 'use client' on top
 import {
   environmentManager,
+  MutationCache,
+  QueryCache,
   QueryClient,
   QueryClientProvider,
 } from '@tanstack/react-query'
+import { reportIfSessionEnded } from '@/lib/useSessionStore'
+import AppError from '@/helpers/AppError'
+
+const MAX_QUERY_RETRIES = 3
+
+/**
+ * Client errors (4xx: unauthenticated, forbidden, validation, not found)
+ * will not succeed on retry. Retrying a rejected session would also send the
+ * retries without a token (the cookie is already deleted) and hide the
+ * original `unauthenticated` error from the session handling.
+ */
+const shouldRetry = (failureCount: number, error: unknown) => {
+  if (error instanceof AppError && error.statusCode >= 400 && error.statusCode < 500) {
+    return false
+  }
+  return failureCount < MAX_QUERY_RETRIES
+}
 
 function makeQueryClient() {
   return new QueryClient({
+    // Any query/mutation whose token was rejected by the backend ends the
+    // session globally (see SessionWatcher). Mutations usually return a
+    // failed ActionResult instead of throwing, so both paths are checked.
+    queryCache: new QueryCache({
+      onError: reportIfSessionEnded,
+    }),
+    mutationCache: new MutationCache({
+      onError: reportIfSessionEnded,
+      onSuccess: reportIfSessionEnded,
+    }),
     defaultOptions: {
       queries: {
         // With SSR, we usually want to set some default staleTime
         // above 0 to avoid refetching immediately on the client
         staleTime: 60 * 1000,
+        retry: shouldRetry,
       },
     },
   })

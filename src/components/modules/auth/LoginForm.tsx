@@ -20,12 +20,15 @@ import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { loginAction } from "@/services/auth.service";
 import { useRouter } from "next/navigation";
+import { useModalStore } from "@/lib/useModalStore";
+import { applyServerFieldErrors } from "@/lib/form-errors";
 
 interface LoginFormProps {
   onSwitchToRegister?: () => void;
 }
 const LoginForm = ({ onSwitchToRegister }: LoginFormProps) => {
   const router = useRouter();
+  const setActiveModal = useModalStore((state) => state.setActiveModal);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const { isPending, mutateAsync } = useMutation({
     mutationFn: (payload: ILoginPayload) => loginAction(payload),
@@ -43,7 +46,8 @@ const LoginForm = ({ onSwitchToRegister }: LoginFormProps) => {
       const toastId = toast.loading("Logging in...");
       try {
         const result = await mutateAsync(value);
-        if (result.status === "success") {
+        if (!result.ok) {
+          applyServerFieldErrors(form, result.errors);
           toast.error(result.message, { id: toastId });
           return;
         }
@@ -51,14 +55,12 @@ const LoginForm = ({ onSwitchToRegister }: LoginFormProps) => {
           id: toastId,
         });
 
-        if (result.redirectTo) {
-          router.push(result.redirectTo);
-        }
-      } catch (error: unknown) {
-        toast.error(
-          error instanceof Error ? error.message : "Logged in failed",
-          { id: toastId },
-        );
+        setActiveModal(null);
+        router.push(result.data.redirectTo);
+        // Re-render server components (navbar, layouts) with the new session.
+        router.refresh();
+      } catch {
+        toast.error("Login failed. Please try again.", { id: toastId });
       }
     },
   });

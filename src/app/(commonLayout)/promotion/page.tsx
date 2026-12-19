@@ -68,7 +68,6 @@ export default function PromotionSectionTransparent() {
 
                 <button
                   type="button"
-                  onClick={() => console.log("Clicked:", promo.id)}
                   className="group/btn shrink-0 inline-flex items-center gap-1 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-extrabold text-[#2e1800] bg-linear-to-b from-[#ffe866] via-[#ffc800] to-[#ea9200] hover:from-[#fff08a] hover:to-[#ffaa00] shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),0_4px_12px_rgba(245,158,11,0.3)] active:scale-95 transition-all cursor-pointer"
                 >
                   <span>More</span>

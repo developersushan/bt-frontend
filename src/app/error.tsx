@@ -13,7 +13,9 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    // Log only the digest: it matches the full error in the server logs
+    // without exposing error details in the browser console.
+    console.error("Unexpected application error", error.digest ?? "");
   }, [error]);
 
   return (

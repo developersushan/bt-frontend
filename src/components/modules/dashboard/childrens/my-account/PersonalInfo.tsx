@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import {
   User,
@@ -14,6 +13,8 @@ import { useForm } from "@tanstack/react-form";
 import { FacebookIcon } from "@/icons/svg";
 import AppSubmitButton from "@/components/shared/form/AppSubmitButton";
 import { toast } from "sonner";
+import { unwrapActionResult } from "@/lib/action-result";
+import { applyServerFieldErrors } from "@/lib/form-errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { profileUpdateAction } from "@/services/auth.service";
 import { updateProfile, UpdateProfilePayload } from "@/zod/auth.validation";
@@ -24,7 +25,8 @@ export function PersonalInfoForm() {
   const queryClient = useQueryClient();
   const { data: profileData, isLoading } = useQuery({
     queryKey: ["get-personal-profile"],
-    queryFn: getPersonalCenterProfileAction,
+    queryFn: async () =>
+      unwrapActionResult(await getPersonalCenterProfileAction()),
     staleTime: 0,
   });
 
@@ -69,7 +71,8 @@ export function PersonalInfoForm() {
 
       try {
         const result = await mutateAsync(payload);
-        if (result.status !== "success") {
+        if (!result.ok) {
+          applyServerFieldErrors(form, result.errors);
           toast.error(result.message || "Update failed", {
             id: toastId,
           });
@@ -82,13 +85,10 @@ export function PersonalInfoForm() {
         await queryClient.invalidateQueries({
           queryKey: ["get-personal-profile"],
         });
-      } catch (err: any) {
-        toast.error(
-          err?.response?.data?.body?.message ||
-            err?.message ||
-            "An error occurred while updating profile",
-          { id: toastId },
-        );
+      } catch {
+        toast.error("An error occurred while updating profile", {
+          id: toastId,
+        });
       }
     },
   });

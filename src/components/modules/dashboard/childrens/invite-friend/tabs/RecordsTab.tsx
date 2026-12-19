@@ -49,9 +49,8 @@ export default function InvitedListRecordsTab() {
       type: "all",
       dateRange: "10/07 00:00:00 ~ 10/07 23:59:59",
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: async () => {
       setIsLoading(true);
-      console.log("Form Submitted Values:", value);
     },
   });
 

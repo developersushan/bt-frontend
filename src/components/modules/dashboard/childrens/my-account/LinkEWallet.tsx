@@ -8,6 +8,8 @@ import { useForm } from "@tanstack/react-form";
 import AppSubmitButton from "@/components/shared/form/AppSubmitButton";
 import { EwalletPayload, ewalletSchema } from "@/zod/my-account.validation";
 import { toast } from "sonner";
+import { unwrapActionResult } from "@/lib/action-result";
+import { applyServerFieldErrors } from "@/lib/form-errors";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   eWalletAction,
@@ -30,7 +32,8 @@ export default function LinkEWallet() {
 
   const { data: ewalletData, isLoading: ewalletLoading } = useQuery({
     queryKey: ["get-personal-center-ewallet"],
-    queryFn: getPersonalCenterEwalletAction,
+    queryFn: async () =>
+      unwrapActionResult(await getPersonalCenterEwalletAction()),
   });
 
   const [showPassword, setShowPassword] = useState(false);
@@ -65,7 +68,8 @@ export default function LinkEWallet() {
 
       try {
         const result = await mutateAsync(value);
-        if (result.status !== "success") {
+        if (!result.ok) {
+          applyServerFieldErrors(form, result.errors);
           toast.error(result.message || "Failed to update ewallet", {
             id: toastId,
           });
@@ -80,14 +84,10 @@ export default function LinkEWallet() {
 
         form.reset();
         setSelectedWallet(initialize.ewallet_type);
-      } catch (err: any) {
-        console.error(err);
-        const errorMessage =
-          err?.response?.data?.body?.message ||
-          err?.message ||
-          "Something went wrong. Please try again.";
-
-        toast.error(errorMessage, { id: toastId });
+      } catch {
+        toast.error("Something went wrong. Please try again.", {
+          id: toastId,
+        });
       }
     },
   });

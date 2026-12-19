@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -15,7 +13,12 @@ import {
   GameCardPlayOverlay,
 } from "../ui/game-card-design";
 import { IGame } from "@/types/game.types";
-import { getSingleGame } from "@/services/games.service";
+import {
+  getSingleGame,
+  type GameLaunchResponse,
+} from "@/services/games.service";
+import { unwrapActionResult } from "@/lib/action-result";
+import AppError from "@/helpers/AppError";
 import { useModalStore, useProfileStore } from "@/lib/useModalStore";
 import Image from "next/image";
 import { useUser } from "@/providers/UserProvider";
@@ -52,9 +55,10 @@ export function GameCard({
       : JSON.stringify(value ?? {}).replace(/[{}[\]",]/g, " ");
 
   const { mutate: fetchSingleGame } = useMutation({
-    mutationFn: (id: number) => getSingleGame(id),
-    onSuccess: (data: any) => {
-      const launchUrl = data?.launch_url || data?.data?.launch_url;
+    mutationFn: async (id: number) =>
+      unwrapActionResult(await getSingleGame(id)),
+    onSuccess: (data: GameLaunchResponse) => {
+      const launchUrl = data?.launch_url;
 
       if (launchUrl) {
         router.push(launchUrl);
@@ -62,15 +66,12 @@ export function GameCard({
         openLowBalanceModal();
       }
     },
-    onError: (error: any) => {
-      const errorMessage = error?.message || "";
+    onError: (error: unknown) => {
+      const appError = error instanceof AppError ? error : null;
+      const errorMessage = error instanceof Error ? error.message : "";
       const serializedError = getResponseText(error).toLowerCase();
 
-      if (
-        errorMessage.includes("unauthorized") ||
-        errorMessage.includes("unauthenticated") ||
-        errorMessage.includes("401")
-      ) {
+      if (appError?.statusCode === 401) {
         pendingPlayRef.current = game.id;
         setActiveModal("login");
       } else if (
@@ -80,7 +81,7 @@ export function GameCard({
         /insufficient balance|insufficient fund|not enough balance|low balance|wallet balance/i.test(
           getResponseText(error),
         ) ||
-        error?.statusCode >= 500 ||
+        (appError?.statusCode ?? 0) >= 500 ||
         serializedError.includes("statuscode") ||
         serializedError.includes("api server error")
       ) {

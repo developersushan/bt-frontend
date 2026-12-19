@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState } from "react";
@@ -7,6 +6,7 @@ import { Lock, CheckCircle2, Save, Eye, EyeOff } from "lucide-react";
 import AppField from "@/components/shared/form/AppField";
 import AppSubmitButton from "@/components/shared/form/AppSubmitButton";
 import { toast } from "sonner";
+import { applyServerFieldErrors } from "@/lib/form-errors";
 import { useMutation } from "@tanstack/react-query";
 import { changeTransactionPasswordAction } from "@/services/my-account.service";
 import {
@@ -41,13 +41,12 @@ function TransactionPassword() {
       try {
         const result = await mutateAsync(value);
 
-        if (result.status !== "success") {
-          const errorMessage =
-            result.message ||
-            Object.values(result.errors || {}).flat()[0] ||
-            "Failed to update transaction password";
-
-          toast.error(errorMessage, { id: toastId });
+        if (!result.ok) {
+          applyServerFieldErrors(form, result.errors);
+          toast.error(
+            result.message || "Failed to update transaction password",
+            { id: toastId },
+          );
           return;
         }
 
@@ -56,13 +55,10 @@ function TransactionPassword() {
         });
 
         form.reset();
-      } catch (error: unknown) {
-        const errorMessage =
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.";
-
-        toast.error(errorMessage, { id: toastId });
+      } catch {
+        toast.error("Something went wrong. Please try again.", {
+          id: toastId,
+        });
       }
     },
   });

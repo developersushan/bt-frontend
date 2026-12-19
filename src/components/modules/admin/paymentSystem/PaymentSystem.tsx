@@ -11,6 +11,7 @@ import {
   deletePaymentCard,
   PaymentCardPayload,
 } from "@/services/admin/paymentcard.service";
+import { unwrapActionResult } from "@/lib/action-result";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import LoadingState from "@/components/shared/Loading";
@@ -37,7 +38,7 @@ function PaymentSystem() {
   // 1. GET
   const { data: paymentCards, isLoading } = useQuery({
     queryKey: ["get-payment-system"],
-    queryFn: allPaymentCards,
+    queryFn: async () => unwrapActionResult(await allPaymentCards()),
     staleTime: 0,
   });
 
@@ -47,7 +48,8 @@ function PaymentSystem() {
   // 2. CREATE
   const { mutateAsync: createMutate, isPending: isCreating } = useMutation({
     mutationKey: ["payment-create"],
-    mutationFn: (payload: PaymentCardPayload) => createPaymentCard(payload),
+    mutationFn: async (payload: PaymentCardPayload) =>
+      unwrapActionResult(await createPaymentCard(payload)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get-payment-system"] });
     },
@@ -56,13 +58,13 @@ function PaymentSystem() {
   // 3. UPDATE
   const { mutateAsync: updateMutate, isPending: isUpdating } = useMutation({
     mutationKey: ["payment-update"],
-    mutationFn: ({
+    mutationFn: async ({
       id,
       payload,
     }: {
       id: number;
       payload: PaymentCardPayload;
-    }) => updatePaymentCard(id, payload),
+    }) => unwrapActionResult(await updatePaymentCard(id, payload)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get-payment-system"] });
     },
@@ -71,7 +73,8 @@ function PaymentSystem() {
   // 4. DELETE
   const { mutateAsync: deleteMutate, isPending: isDeleting } = useMutation({
     mutationKey: ["payment-delete"],
-    mutationFn: (id: number) => deletePaymentCard(id),
+    mutationFn: async (id: number) =>
+      unwrapActionResult(await deletePaymentCard(id)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["get-payment-system"] });
       toast.success("Card deleted");

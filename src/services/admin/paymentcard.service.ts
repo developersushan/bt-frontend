@@ -1,37 +1,34 @@
 "use server";
 import { fetcher } from "@/lib/fetcher";
+import { actionSuccess, toActionFailure } from "@/lib/action-result";
+import type { ActionResult } from "@/types/api.types";
+
 export interface PaymentCardPayload {
   type?: "bkash" | "nagad" | "rocket";
   title: string;
   number: string;
 }
-export const createPaymentCard = async (payload: PaymentCardPayload) => {
-  const res = await fetcher(`/admin/payment-cards`, {
-    method: "POST",
-    body: payload,
-  });
-  return res;
+
+const run = async (
+  endpoint: string,
+  init?: Parameters<typeof fetcher>[1],
+): Promise<ActionResult<unknown>> => {
+  try {
+    return actionSuccess(await fetcher<unknown>(endpoint, init));
+  } catch (error) {
+    return toActionFailure(error);
+  }
 };
 
-export const allPaymentCards = async () => {
-  const res = await fetcher(`/payment-cards`);
-  return res;
-};
+export const createPaymentCard = async (payload: PaymentCardPayload) =>
+  run(`/admin/payment-cards`, { method: "POST", body: payload });
+
+export const allPaymentCards = async () => run(`/payment-cards`);
 
 export const updatePaymentCard = async (
   id: number,
   payload: PaymentCardPayload,
-) => {
-  const res = await fetcher(`/admin/payment-cards/${id}`, {
-    method: "PUT",
-    body: payload,
-  });
-  return res;
-};
+) => run(`/admin/payment-cards/${id}`, { method: "PUT", body: payload });
 
-export const deletePaymentCard = async (id: number) => {
-  const res = await fetcher(`/admin/payment-cards/${id}`, {
-    method: "DELETE",
-  });
-  return res;
-};
+export const deletePaymentCard = async (id: number) =>
+  run(`/admin/payment-cards/${id}`, { method: "DELETE" });

@@ -20,10 +20,15 @@ import GooleFacebookButton from "./GooleFacebookButton";
 import { useMutation } from "@tanstack/react-query";
 import { registerAction } from "@/services/auth.service";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
+import { useModalStore } from "@/lib/useModalStore";
+import { applyServerFieldErrors } from "@/lib/form-errors";
 interface RegisterFormProps {
   onSwitchToLogin?: () => void;
 }
 const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
+  const router = useRouter();
+  const setActiveModal = useModalStore((state) => state.setActiveModal);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [confirmShowPassword, setConfirmShowPassword] =
     useState<boolean>(false);
@@ -44,18 +49,20 @@ const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
       const toastId = toast.loading("Registering...");
       try {
         const result = await mutateAsync(value);
-        if (result.status !== "success") {
+        if (!result.ok) {
+          applyServerFieldErrors(form, result.errors);
           toast.error(result.message, { id: toastId });
           return;
         }
         toast.success(result.message || "Register successfully", {
           id: toastId,
         });
-      } catch (error: unknown) {
-        toast.error(
-          error instanceof Error ? error.message : "Registration failed",
-          { id: toastId },
-        );
+
+        // The backend signs the new user in (token cookie is set).
+        setActiveModal(null);
+        router.refresh();
+      } catch {
+        toast.error("Registration failed. Please try again.", { id: toastId });
       }
     },
   });

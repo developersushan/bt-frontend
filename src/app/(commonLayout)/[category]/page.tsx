@@ -6,23 +6,22 @@ import LoadingState from "@/components/shared/Loading";
 import { GameCard } from "@/components/shared/GameCard";
 import { formatCategoryTitle } from "@/lib/useGames";
 import { getSingleCategoryGame } from "@/services/games.service";
+import { unwrapActionResult } from "@/lib/action-result";
 import { IGame } from "@/types/game.types";
 
 export default function CategoryPage() {
   const { category } = useParams<{ category: string }>();
   const { isPending, data: response } = useQuery({
     queryKey: ["category", category],
-    queryFn: () => getSingleCategoryGame(category),
+    queryFn: async () =>
+      unwrapActionResult(await getSingleCategoryGame(category)),
   });
 
   if (isPending) {
     return <LoadingState message="Games loading..." />;
   }
 
-  const games: IGame[] = Array.isArray(response)
-    ? response
-    : (response?.data ?? []);
-  console.log(games);
+  const games: IGame[] = response?.data ?? [];
 
   if (games.length === 0) {
     return (

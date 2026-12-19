@@ -52,11 +52,10 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User } from "@/types/auth.types";
+import { EwalletEntry, User } from "@/types/auth.types";
 import EditUserModal from "./EditUserModal";
 
 const UserManagement = ({ allUsers }: { allUsers: { data: User[] } }) => {
-  console.log("All Users:", allUsers?.data); // ✅ লগিং করুন
   const [users, setUsers] = useState(allUsers?.data || []);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
@@ -118,7 +117,6 @@ const UserManagement = ({ allUsers }: { allUsers: { data: User[] } }) => {
     setEditingUser(null);
 
     // এখানে আপনার API কল করবেন (যেমন: await axios.put(`/api/users/${updatedUser.id}`, updatedUser))
-    console.log("Updated User Data to send to API:", updatedUser);
   };
 
   // Status Badge
@@ -183,7 +181,7 @@ const UserManagement = ({ allUsers }: { allUsers: { data: User[] } }) => {
               <Select
                 value={statusFilter}
                 onValueChange={(val) => {
-                  setStatusFilter(val);
+                  setStatusFilter(val ?? "All");
                   setCurrentPage(1);
                 }}
               >
@@ -298,7 +296,7 @@ const UserManagement = ({ allUsers }: { allUsers: { data: User[] } }) => {
                               <p className="text-xs text-orange-400">
                                 Locked:{" "}
                                 {Number(
-                                  user.wallet.locked_balance,
+                                  user.wallet?.locked_balance,
                                 ).toLocaleString()}
                               </p>
                             )}
@@ -586,7 +584,7 @@ const UserManagement = ({ allUsers }: { allUsers: { data: User[] } }) => {
                   {viewUser?.ewallets &&
                   Object.keys(viewUser.ewallets).length > 0 ? (
                     Object.entries(viewUser.ewallets).map(
-                      ([key, value]: [string, any]) => (
+                      ([key, value]: [string, EwalletEntry]) => (
                         <div
                           key={key}
                           className="bg-[#1F2937] p-3 rounded-lg border border-gray-700"
