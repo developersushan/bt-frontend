@@ -95,7 +95,7 @@ export default function DepositContent() {
     data?.data.filter((item) => item.type === selectedMethod.split("_")[0]) ??
     [];
 
-    console.error(data)
+
 
     
     const depositNumber = filterDepositNumber[0]?.number ?? "";
@@ -159,7 +159,6 @@ export default function DepositContent() {
       reference: trxId.trim(),
     };
 
-    console.error(payload);
     try {
       setIsSubmitting(true);
 

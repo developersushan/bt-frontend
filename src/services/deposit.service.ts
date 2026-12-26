@@ -24,6 +24,12 @@ export interface DepositTransaction {
   status: string;
   reference: string;
 }
+export interface Wallet {
+  balance: number;
+  locked_balance: number;
+  total: number;
+  currency: string;
+}
 
 export const depositAction = async (
   payload: DepositPayload,
@@ -58,6 +64,14 @@ export const getPaymentAction = async (): Promise<
     return actionSuccess(
       await fetcher<{ status?: string; data: PaymentCard[] }>("/payment-cards"),
     );
+  } catch (error) {
+    return toActionFailure(error);
+  }
+};
+
+export const getWalletAction = async (): Promise<ActionResult<Wallet>> => {
+  try {
+    return actionSuccess(await fetcher<Wallet>("/wallet"));
   } catch (error) {
     return toActionFailure(error);
   }

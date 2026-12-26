@@ -1,21 +1,26 @@
 "use client";
+import { unwrapActionResult } from "@/lib/action-result";
 import { useProfileStore } from "@/lib/useModalStore";
+import { getWalletAction } from "@/services/deposit.service";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, PlusCircle, RefreshCw, Wallet } from "lucide-react";
 import { useState } from "react";
 
 interface NavbarActionsProps {
   className?: string;
   buttonClassName?: string;
-  balance?: number | string;
   onRefreshBalance?: () => void;
 }
 
 export const NavbarActionButtons = ({
-  balance = "0",
   onRefreshBalance,
   className,
   buttonClassName,
 }: NavbarActionsProps) => {
+  const { data, isLoading } = useQuery({
+    queryKey: ["get-wallet"],
+    queryFn: async () => unwrapActionResult(await getWalletAction()),
+  });
   const [isRotating, setIsRotating] = useState(false);
   const { setActiveTab, setProfileModalOpen } = useProfileStore();
 
@@ -44,9 +49,11 @@ export const NavbarActionButtons = ({
             <span className="text-[8px] uppercase tracking-wider text-teal-400 font-semibold leading-none md:block hidden">
               Balance
             </span>
-            <span className="font-extrabold tracking-wide text-xs sm:text-sm text-white leading-tight">
-              ৳ {balance}
-            </span>
+            {!isLoading && (
+              <span className="font-extrabold tracking-wide text-xs sm:text-sm text-white leading-tight">
+                ৳ {data?.balance ?? "0"}
+              </span>
+            )}
           </div>
           <button
             onClick={handleRefresh}
