@@ -33,7 +33,7 @@ import { toast } from "sonner";
 
 const depositMethods = [
   {
-    id: "bKash-send",
+    id: "bkash_send_money",
     name: "bKash Send Money",
     type: "bKash",
     badge: "Fastest",
@@ -45,7 +45,7 @@ const depositMethods = [
     ],
   },
   {
-    id: "nagad-send",
+    id: "nagad_send_money",
     name: "Nagad Send Money",
     type: "Nagad",
     badge: "Popular",
@@ -55,7 +55,7 @@ const depositMethods = [
     ],
   },
   {
-    id: "nagad-cashout",
+    id: "nagad_vip_cashout",
     name: "Nagad VIP Cashout",
     type: "Nagad",
     badge: "VIP",
@@ -64,7 +64,7 @@ const depositMethods = [
     ],
   },
   {
-    id: "bkash-cashout",
+    id: "bkash_vip_cashout",
     name: "bKash VIP Cashout",
     type: "bKash",
     badge: "VIP",
@@ -77,27 +77,28 @@ const depositMethods = [
 const presetAmounts = [100, 200, 500, 1000, 3000, 5000, 10000, 15000];
 
 export default function DepositContent() {
-  const { isPending, mutateAsync } = useMutation({
+  const { mutateAsync } = useMutation({
     mutationFn: (payload: DepositPayload) => depositAction(payload),
   });
-    const { data, isLoading } = useQuery({
-      queryKey: ["get-payment-cards"],
-      queryFn: async () => unwrapActionResult(await getPaymentAction()),
-    });
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["get-payment-cards"],
+    queryFn: async () => unwrapActionResult(await getPaymentAction()),
+  });
+
   const [copied, setCopied] = useState(false);
-  const [depositNumber, setDepositNumber] = useState("");
-
-
 
   // States
   const [selectedMethod, setSelectedMethod] = useState(depositMethods[0].id);
 
-const filterDepositNumber = (data?.data ?? []).filter(
-  (item) => item.type === selectedMethod
-);
+  const filterDepositNumber =
+    data?.data.filter((item) => item.type === selectedMethod.split("_")[0]) ??
+    [];
 
+    console.error(data)
 
-
+    
+    const depositNumber = filterDepositNumber[0]?.number ?? "";
   const [selectedChannel, setSelectedChannel] = useState(
     depositMethods[0].channels[0].id,
   );
@@ -158,11 +159,11 @@ const filterDepositNumber = (data?.data ?? []).filter(
       reference: trxId.trim(),
     };
 
+    console.error(payload);
     try {
       setIsSubmitting(true);
 
       const result = await mutateAsync(payload);
-
       if (!result.ok || !result.data?.id) {
         toast.error(result?.message || "Deposit failed!", {
           id: toastId,
@@ -187,11 +188,13 @@ const filterDepositNumber = (data?.data ?? []).filter(
   };
 
   const handleCopy = async () => {
-    const depositNumber = "01834418794";
+    if (!depositNumber) return;
+
     await navigator.clipboard.writeText(depositNumber);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
   return (
     <div>
       <MobileHeader
@@ -487,13 +490,13 @@ const filterDepositNumber = (data?.data ?? []).filter(
 
               <div className="flex h-12 items-center justify-between rounded-md border border-slate-700 bg-slate-900 pl-3.5 pr-1.5">
                 <span className="font-mono text-sm font-semibold tracking-wider text-white">
-                  {/* {depositNumber} */}
-                  01834418794
+                  {depositNumber || (isLoading ? "Loading..." : "Unavailable")}
                 </span>
 
                 <button
                   type="button"
                   onClick={handleCopy}
+                  disabled={!depositNumber}
                   className="inline-flex h-9 items-center gap-1.5 rounded border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-700 hover:text-white active:scale-95 cursor-pointer"
                 >
                   {copied ? (
