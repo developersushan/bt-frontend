@@ -17,10 +17,11 @@ export const NavbarActionButtons = ({
   className,
   buttonClassName,
 }: NavbarActionsProps) => {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["get-wallet"],
     queryFn: async () => unwrapActionResult(await getWalletAction()),
   });
+
   const [isRotating, setIsRotating] = useState(false);
   const { setActiveTab, setProfileModalOpen } = useProfileStore();
 
@@ -29,12 +30,12 @@ export const NavbarActionButtons = ({
     setProfileModalOpen(true);
   };
 
-  const handleRefresh = () => {
-    setIsRotating(true);
-    if (onRefreshBalance) onRefreshBalance();
-    setTimeout(() => setIsRotating(false), 800);
-  };
-
+const handleRefresh = () => {
+  setIsRotating(true);
+  refetch();                          // ← এটাই API আবার কল করবে
+  if (onRefreshBalance) onRefreshBalance();
+  setTimeout(() => setIsRotating(false), 800);
+};
   return (
     <div className="flex items-center gap-3 ">
       {/* ১. Wallet & Balance Box */}
