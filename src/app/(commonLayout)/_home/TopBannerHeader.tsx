@@ -44,7 +44,7 @@ export default function TopBannerHeader() {
           document.body.style.overflow = "hidden";
           setIsOpen(true);
         }}
-        className="relative flex items-center mb-6 overflow-hidden rounded-full bg-[#002C35] sm:h-9 h-7 border border-[#0e5c55] select-none cursor-pointer hover:border-amber-400/50 transition-colors"
+        className="relative flex items-center mb-6 mt-20 overflow-hidden rounded-full bg-[#002C35] sm:h-9 h-7 border border-[#0e5c55] select-none cursor-pointer hover:border-amber-400/50 transition-colors"
       >
         <div className="absolute left-0 z-20 flex items-center justify-center h-full pl-3 pr-2 bg-[#002C35] pointer-events-none">
           <Megaphone className="size-4.5 text-amber-400 fill-amber-400/20 -rotate-12 shrink-0" />

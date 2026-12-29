@@ -151,7 +151,7 @@ export const navItems = [
   {
     label: "REBATE",
     href: "/rebate",
-    image: "/images/categories/mission.svg",
+    image: "/images/categories/hotGames.svg",
   },
   {
     label: "VIP",

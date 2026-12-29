@@ -32,7 +32,7 @@ export const NavbarActionButtons = ({
 
 const handleRefresh = () => {
   setIsRotating(true);
-  refetch();                          // ← এটাই API আবার কল করবে
+  refetch();                        
   if (onRefreshBalance) onRefreshBalance();
   setTimeout(() => setIsRotating(false), 800);
 };

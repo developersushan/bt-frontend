@@ -28,11 +28,11 @@ const CommonHomePage = async () => {
   });
 
   return (
-    <div className="container mt-8">
+    <div className="container xl:mt-28 mt-8">
       <AnnouncementModal />
       {/* <TopBannerHeader /> */}
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <div className="rounded-xl">
+        <div className="rounded-xl ">
           <BannerCarousel />
         </div>
       </HydrationBoundary>

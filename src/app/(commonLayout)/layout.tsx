@@ -17,7 +17,7 @@ const CommonLayout = async ({ children }: { children: React.ReactNode }) => {
       <div className="sticky top-0 z-50">
         <Navbar userData={userData} />
       </div>
-      <div className="xl:hidden">
+      <div className="xl:hidden container">
         <TopBannerHeader />
       </div>
       <UserProvider userInfo={userData?.user}>{children}</UserProvider>
